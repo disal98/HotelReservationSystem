@@ -64,4 +64,12 @@ public class ReservationDAO {
 
         return null;
     }
+    
+    
+  public int calculateDays(java.sql.Date checkIn, java.sql.Date checkOut) {
+
+    long diff = checkOut.getTime() - checkIn.getTime();
+
+    return (int) (diff / (1000 * 60 * 60 * 24));
+}
 }

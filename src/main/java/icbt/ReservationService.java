@@ -4,6 +4,10 @@
  */
 package icbt;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
 public class ReservationService {
 
     private ReservationDAO dao = new ReservationDAO();
@@ -46,4 +50,34 @@ public class ReservationService {
     public Reservation findReservation(int id) {
         return dao.getReservation(id);
     }
+    
+    
+    public Reservation findLatestReservation() {
+
+    String sql = "SELECT * FROM reservation ORDER BY reservation_id DESC LIMIT 1";
+
+    try (Connection con = DBUtil.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+
+            Reservation r = new Reservation();
+            r.reservation_id = rs.getInt("reservation_id");
+            r.guest_name = rs.getString("guest_name");
+            r.address = rs.getString("address");
+            r.contact_number = rs.getString("contact_number");
+            r.room_type = rs.getString("room_type");
+            r.check_in = rs.getDate("check_in");
+            r.check_out = rs.getDate("check_out");
+
+            return r;
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return null;
+}
 }
